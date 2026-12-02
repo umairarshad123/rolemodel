@@ -327,6 +327,8 @@
     </style>
 
     @stack('styles')
+
+    @include('partials.tracking')
 </head>
 <body class="antialiased">
 
@@ -486,6 +488,9 @@
                     <a href="/terms" class="text-xs hover:text-gold transition-colors" style="color: rgba(255,255,255,0.3);">Terms & Conditions</a>
                     <a href="/terms#privacy" class="text-xs hover:text-gold transition-colors" style="color: rgba(255,255,255,0.3);">Privacy Policy</a>
                     <a href="/terms#sms-program" class="text-xs hover:text-gold transition-colors" style="color: rgba(255,255,255,0.3);">SMS Policy</a>
+                    @if(app(\App\Services\Tracking\MetaTracker::class)->browserActive())
+                    <a href="#" onclick="return window.rmsCookiePreferences()" class="text-xs hover:text-gold transition-colors" style="color: rgba(255,255,255,0.3);">Cookie Preferences</a>
+                    @endif
                 </div>
             </div>
         </div>

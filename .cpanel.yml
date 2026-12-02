@@ -34,3 +34,6 @@ deployment:
     - cd $DEPLOYPATH && php artisan config:clear
     - cd $DEPLOYPATH && php artisan route:clear
     - cd $DEPLOYPATH && php artisan view:clear
+
+    # Tracking tables. Needs a working database in .env; the site runs without one while tracking is off
+    - 'cd $DEPLOYPATH && php artisan migrate --force || echo "MIGRATION FAILED - check the DB settings in .env"'

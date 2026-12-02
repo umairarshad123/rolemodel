@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\TrackingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,3 +43,6 @@ Route::get('/privacy', function () {
 Route::post('/contact/lead',    [ContactController::class, 'submitLead']);
 Route::post('/contact/message', [ContactController::class, 'submitMessage']);
 Route::post('/popup/lead',      [ContactController::class, 'submitPopupLead']);
+
+// Server copy of browser tracking events (CSRF protected)
+Route::post('/t/event', [TrackingController::class, 'store'])->middleware('throttle:120,1');

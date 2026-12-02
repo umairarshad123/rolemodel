@@ -12,6 +12,10 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // Set in the browser (Meta Pixel and the consent banner), so never encrypted.
+        '_fbp',
+        '_fbc',
+        'rms_consent',
+        'rms_attr',
     ];
 }

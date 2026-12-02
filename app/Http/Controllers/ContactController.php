@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Tracking\MetaTracker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -22,11 +23,12 @@ class ContactController extends Controller
             'goal'               => 'nullable|string',
         ]);
 
+        $delivered = false;
         $webhookUrl = env('GHL_WEBHOOK_URL');
 
         if ($webhookUrl) {
             try {
-                Http::timeout(10)->post($webhookUrl, [
+                $delivered = Http::timeout(10)->post($webhookUrl, [
                     'first_name'         => $validated['first_name'],
                     'last_name'          => $validated['last_name'],
                     'full_name'          => $validated['first_name'] . ' ' . $validated['last_name'],
@@ -36,13 +38,16 @@ class ContactController extends Controller
                     'goal'               => $validated['goal'] ?? '',
                     'source'             => 'homepage_lead_form',
                     'submitted_at'       => now()->toISOString(),
-                ]);
+                ])->successful();
             } catch (\Exception $e) {
                 Log::error('GHL webhook failed: ' . $e->getMessage());
             }
         }
 
-        return response()->json(['success' => true], 200);
+        return response()->json(array_filter([
+            'success'  => true,
+            'tracking' => $delivered ? app(MetaTracker::class)->lead($request, $validated, 'review_form') : null,
+        ]), 200);
     }
 
     /**
@@ -58,11 +63,12 @@ class ContactController extends Controller
             'message'    => 'required|string|max:2000',
         ]);
 
+        $delivered = false;
         $webhookUrl = env('GHL_WEBHOOK_URL');
 
         if ($webhookUrl) {
             try {
-                Http::timeout(10)->post($webhookUrl, [
+                $delivered = Http::timeout(10)->post($webhookUrl, [
                     'first_name'   => $validated['first_name'],
                     'last_name'    => $validated['last_name'],
                     'full_name'    => $validated['first_name'] . ' ' . $validated['last_name'],
@@ -71,13 +77,16 @@ class ContactController extends Controller
                     'message'      => $validated['message'],
                     'source'       => 'contact_form',
                     'submitted_at' => now()->toISOString(),
-                ]);
+                ])->successful();
             } catch (\Exception $e) {
                 Log::error('GHL contact webhook failed: ' . $e->getMessage());
             }
         }
 
-        return response()->json(['success' => true], 200);
+        return response()->json(array_filter([
+            'success'  => true,
+            'tracking' => $delivered ? app(MetaTracker::class)->lead($request, $validated, 'contact_form') : null,
+        ]), 200);
     }
 
     /**
@@ -98,6 +107,7 @@ class ContactController extends Controller
         ]);
 
         // Dedicated popup webhook, falling back to the site-wide one.
+        $delivered = false;
         $webhookUrl = env('GHL_POPUP_WEBHOOK_URL') ?: env('GHL_WEBHOOK_URL');
 
         if ($webhookUrl) {
@@ -120,7 +130,9 @@ class ContactController extends Controller
 
                 // Http::post does NOT throw on 4xx/5xx — check explicitly so a
                 // broken webhook can never lose leads silently.
-                if ($response->successful()) {
+                $delivered = $response->successful();
+
+                if ($delivered) {
                     Log::info('GHL popup lead delivered', [
                         'email'  => $validated['email'],
                         'status' => $response->status(),
@@ -139,6 +151,9 @@ class ContactController extends Controller
             Log::warning('Credit popup lead received but no GHL webhook URL is configured.');
         }
 
-        return response()->json(['success' => true], 200);
+        return response()->json(array_filter([
+            'success'  => true,
+            'tracking' => $delivered ? app(MetaTracker::class)->lead($request, $validated, 'popup_form') : null,
+        ]), 200);
     }
 }

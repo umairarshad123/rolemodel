@@ -52,6 +52,13 @@ return [
     */
 
     'channels' => [
+        'tracking' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/tracking.log'),
+            'level' => 'info',
+            'days' => 14,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => ['single'],
