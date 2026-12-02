@@ -172,6 +172,7 @@
                 </div>
                 <div class="rounded-2xl p-7" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
                     <div class="space-y-5 text-sm leading-relaxed" style="color: rgba(255,255,255,0.65);">
+                        <p style="color: rgba(255,255,255,0.45);">Privacy Policy last updated: December 2, 2026</p>
                         <div>
                             <h4 class="text-base font-bold text-white mb-2">Information We Collect</h4>
                             <p>We collect information you provide directly to us, such as your name, email address, phone number, and credit-related information necessary to provide our services.</p>
@@ -183,6 +184,16 @@
                         <div>
                             <h4 class="text-base font-bold text-white mb-2">Data Security</h4>
                             <p>We implement industry-standard security measures to protect your personal and financial information. All data transmission is encrypted using SSL/TLS protocols.</p>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-bold text-white mb-2">Cookies and Advertising Measurement</h4>
+                            <p class="mb-3">We use cookies to run this website. With your permission, we also use cookies and the Meta Pixel to measure and improve our advertising on Facebook and Instagram. If you accept, information about your activity is shared with Meta Platforms, Inc., both from your browser and from our server. This includes pages and pricing you view, buttons, links and videos you use, how far you scroll, forms you start or submit, appointments you book, and purchases or subscriptions, including the amount paid.</p>
+                            <p class="mb-3">Along with this activity, Meta may receive your IP address, browser and device details, the address of the page, and Meta cookie or ad click identifiers. We do not send Meta your name, email address, phone number, form answers, credit score, credit report information or payment card details.</p>
+                            <p>We also keep our own record of how visitors reach us (such as the campaign or referring website) and of form submissions, appointments and payments. The IP address, browser details and Meta identifiers we store to connect a later appointment or payment to your visit are deleted after about {{ (int) config('meta.retention_days', 90) }} days without a new form submission.</p>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-bold text-white mb-2">Your Choices</h4>
+                            <p>Nothing is shared with Meta through this website unless you select Accept on the cookie notice. You can change your choice at any time using the Cookie Preferences link at the bottom of the page. We treat a Global Privacy Control signal from your browser as a decline. Appointments and payments follow the choice that applied when you last submitted a form on this website, so contact us if you want to withdraw that permission. Meta handles the information it receives under its own <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener" class="hover:text-gold transition-colors" style="color: #CB9515;">Privacy Policy</a>.</p>
                         </div>
                         <div>
                             <h4 class="text-base font-bold text-white mb-2">Contact for Privacy Concerns</h4>
