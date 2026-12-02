@@ -1,0 +1,36 @@
+---
+# cPanel Git Version Control deployment.
+# Runs on "Update from Remote" then "Deploy HEAD Commit", from ~/repositories/rolemodel.
+#
+# This site is served from the root of public_html (index.php sits beside app/),
+# so files are copied straight there. Never overwritten: .env, storage/, php.ini,
+# .user.ini and .well-known on the server.
+#
+# Do not add "php artisan config:cache": ContactController reads the GHL webhook
+# URLs with env(), which returns null once config is cached, so leads would be lost.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home2/rolemode/public_html/
+
+    # Runtime folders Laravel needs (no-op where they already exist)
+    - /bin/mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache/data $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs $DEPLOYPATH/bootstrap/cache
+
+    # Application code
+    - /bin/cp -R app $DEPLOYPATH
+    - /bin/cp -R bootstrap $DEPLOYPATH
+    - /bin/cp -R config $DEPLOYPATH
+    - /bin/cp -R database $DEPLOYPATH
+    - /bin/cp -R resources $DEPLOYPATH
+    - /bin/cp -R routes $DEPLOYPATH
+    - /bin/cp -R images $DEPLOYPATH
+    - /bin/cp artisan composer.json composer.lock index.php .htaccess favicon.ico robots.txt $DEPLOYPATH
+
+    - /bin/chmod -R 775 $DEPLOYPATH/storage $DEPLOYPATH/bootstrap/cache
+
+    # PHP dependencies. Keeps a copy of composer.phar in the home folder; output goes to storage/logs/composer-last.txt
+    - 'cd $DEPLOYPATH && { [ -s /home2/rolemode/composer.phar ] || curl -fsSL https://getcomposer.org/download/latest-2.x/composer.phar -o /home2/rolemode/composer.phar; COMPOSER_MEMORY_LIMIT=-1 php /home2/rolemode/composer.phar install --no-dev --optimize-autoloader --no-interaction; } > storage/logs/composer-last.txt 2>&1 || echo "COMPOSER INSTALL FAILED"'
+
+    # Clear stale caches so the new code is picked up
+    - cd $DEPLOYPATH && php artisan config:clear
+    - cd $DEPLOYPATH && php artisan route:clear
+    - cd $DEPLOYPATH && php artisan view:clear
