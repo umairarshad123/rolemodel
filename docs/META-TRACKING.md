@@ -67,7 +67,7 @@ If cron is unavailable, set `META_QUEUE_CONNECTION=after_response` (sends after 
 
 1. Commas dashboard > Account > API Keys: create a key with the `webhooks` scope. Put it in `COMMAS_API_KEY`.
 2. `php artisan commas:webhook register`, then copy the printed `COMMAS_WEBHOOK_SECRET` into `.env`.
-3. `php artisan commas:webhook list` to confirm. Endpoint: `https://rolemodelsolutions.com/api/webhooks/commas`.
+3. `php artisan commas:webhook check` sends a signed test to each connection (never recorded as a sale). `commas:webhook prune` removes connections to this site that fail, if at least one works. Endpoint: `https://rolemodelsolutions.com/api/webhooks/commas`. Run `register` only once.
 4. Other checkout links: add `id:code` pairs to `COMMAS_PRODUCT_MAP`.
 
 Limits:

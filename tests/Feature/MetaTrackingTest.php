@@ -299,4 +299,28 @@ class MetaTrackingTest extends TestCase
 
         $this->assertSame('sent', TrackingEvent::sole()->meta_status);
     }
+
+    public function test_commas_prune_removes_only_own_subscriptions_that_fail(): void
+    {
+        config(['meta.commas.api_key' => 'k', 'meta.commas.base_url' => 'https://commas.test', 'app.url' => 'https://site.test']);
+
+        $own = 'https://site.test/api/webhooks/commas';
+        Http::fake([
+            'commas.test/public-api/webhook-subscriptions/1/test' => Http::response(['data' => ['response_status' => 401]]),
+            'commas.test/public-api/webhook-subscriptions/2/test' => Http::response(['data' => ['response_status' => 200]]),
+            'commas.test/public-api/webhook-subscriptions/1' => Http::response([]),
+            'commas.test/public-api/webhook-subscriptions' => Http::response(['data' => [
+                ['id' => '1', 'webhook_url' => $own],
+                ['id' => '2', 'webhook_url' => $own],
+                ['id' => '3', 'webhook_url' => 'https://elsewhere.test/hook'],
+            ]]),
+        ]);
+
+        $this->artisan('commas:webhook', ['action' => 'prune'])->assertSuccessful();
+
+        $deleted = Http::recorded(fn ($request) => $request->method() === 'DELETE')->map(fn ($pair) => $pair[0]->url())->values()->all();
+        $this->assertSame(['https://commas.test/public-api/webhook-subscriptions/1'], $deleted);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/3'));
+    }
 }
+
