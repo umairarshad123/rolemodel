@@ -329,6 +329,8 @@
     @stack('styles')
 
     @include('partials.tracking')
+
+    @stack('head')
 </head>
 <body class="antialiased">
 
